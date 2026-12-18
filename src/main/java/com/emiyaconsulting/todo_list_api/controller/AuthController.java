@@ -1,5 +1,6 @@
 package com.emiyaconsulting.todo_list_api.controller;
 
+import com.emiyaconsulting.todo_list_api.dto.AuthResponse;
 import com.emiyaconsulting.todo_list_api.dto.LoginRequest;
 import com.emiyaconsulting.todo_list_api.model.User;
 import com.emiyaconsulting.todo_list_api.security.JwtUtil;
@@ -27,7 +28,7 @@ public class AuthController {
     }
     
     @PostMapping("/auth/login")
-    public ResponseEntity<String> userLogin(@RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<AuthResponse> userLogin(@RequestBody LoginRequest loginRequest) {
         String userName = loginRequest.getUserName();
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -35,8 +36,8 @@ public class AuthController {
                         loginRequest.getPassword()
                 )
         );
-        
-        return ResponseEntity.ok(jwtUtil.generateToken(userName));
+        String token = jwtUtil.generateToken(userName);
+        return ResponseEntity.ok(new AuthResponse(token));
     }
     
     @PostMapping("/auth/register")

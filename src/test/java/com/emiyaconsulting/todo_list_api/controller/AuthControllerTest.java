@@ -1,5 +1,6 @@
 package com.emiyaconsulting.todo_list_api.controller;
 
+import com.emiyaconsulting.todo_list_api.dto.AuthResponse;
 import com.emiyaconsulting.todo_list_api.dto.LoginRequest;
 import com.emiyaconsulting.todo_list_api.model.User;
 import com.emiyaconsulting.todo_list_api.security.JwtUtil;
@@ -43,10 +44,11 @@ class AuthControllerTest {
 
         when(jwtUtil.generateToken("someuser")).thenReturn("token123");
 
-        ResponseEntity<String> response = authController.userLogin(loginRequest);
-
+        ResponseEntity<AuthResponse> response = authController.userLogin(loginRequest);
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("token123", response.getBody());
+        AuthResponse body = response.getBody();
+        assertNotNull(body);
+        assertEquals("token123", body.token());
         verify(authenticationManager).authenticate(
                 new UsernamePasswordAuthenticationToken("someuser", "password"));
     }
